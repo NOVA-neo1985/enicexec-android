@@ -21,6 +21,24 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    # TEMPORARY: Install Gradle and generate wrapper
+    - name: Install Gradle 8.2
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: '8.2'
+
+    - name: Generate Gradle Wrapper
+      run: gradle wrapper --gradle-version 8.2
+
+    - name: Upload Gradle Wrapper
+      uses: actions/upload-artifact@v4
+      with:
+        name: gradle-wrapper
+        path: |
+          gradlew
+          gradlew.bat
+          gradle/wrapper/
+
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
       with:
@@ -35,9 +53,6 @@ jobs:
           "build-tools;34.0.0" \
           "ndk;26.1.10909125" \
           "cmake;3.22.1"
-
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
 
     - name: Build with Gradle
       run: ./gradlew assembleDebug --stacktrace
