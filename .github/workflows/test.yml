@@ -1,3 +1,4 @@
+
 name: Build EniExec
 
 on:
@@ -21,14 +22,19 @@ jobs:
         distribution: 'temurin'
 
     - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+      uses: android-actions/setup-android@v4
       with:
         accept-android-sdk-licenses: true
         log-accepted-android-sdk-licenses: false
 
-    - name: Install NDK and CMake
+    - name: Install Android packages
       run: |
-        echo "y" | sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
+        sdkmanager --install \
+          "platform-tools" \
+          "platforms;android-34" \
+          "build-tools;34.0.0" \
+          "ndk;26.1.10909125" \
+          "cmake;3.22.1"
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
