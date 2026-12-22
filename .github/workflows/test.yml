@@ -1,4 +1,4 @@
-name: Build EniExec
+name: Build EniExec 2
 
 on:
   push:
