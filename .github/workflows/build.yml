@@ -1,5 +1,4 @@
-
-name: Build EniExec
+name: Build EniExec 2
 
 on:
   push:
@@ -21,49 +20,24 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    # TEMPORARY: Generate Gradle Wrapper independently
-    - name: Install Gradle 8.2
-      uses: gradle/actions/setup-gradle@v4
-      with:
-        gradle-version: '8.2'
-
-    - name: Generate Gradle Wrapper
-      run: |
-        mkdir -p /tmp/wrapper-gen
-
-        touch /tmp/wrapper-gen/build.gradle
-
-        gradle -p /tmp/wrapper-gen wrapper --gradle-version 8.2
-
-        mkdir -p gradle/wrapper
-
-        cp /tmp/wrapper-gen/gradlew .
-        cp /tmp/wrapper-gen/gradlew.bat .
-        cp /tmp/wrapper-gen/gradle/wrapper/* gradle/wrapper/
-
-    - name: Upload Gradle Wrapper
-      uses: actions/upload-artifact@v4
-      with:
-        name: gradle-wrapper
-        path: |
-          gradlew
-          gradlew.bat
-          gradle/wrapper/
-
-    # Normal Android SDK setup
     - name: Setup Android SDK
-      uses: android-actions/setup-android@v4
+      uses: android-actions/setup-android@v3
       with:
         accept-android-sdk-licenses: true
         log-accepted-android-sdk-licenses: false
 
-    - name: Install Android packages
+    - name: Install NDK and CMake
       run: |
-        sdkmanager --install \
-          "platform-tools" \
-          "platforms;android-34" \
-          "build-tools;34.0.0" \
-          "ndk;26.1.10909125" \
-          "cmake;3.22.1"
+        echo "y" | sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
 
-    # No APK build yet: this run generates the wrapper only.
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build with Gradle
+      run: ./gradlew assembleDebug --stacktrace
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: eniexec-debug
+        path: app/build/outputs/apk/debug/app-debug.apk
